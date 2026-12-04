@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor do nobreak</title>
+  <link rel="stylesheet" href="/panel.css">
+  <script defer src="/panel.js"></script>
+</head>
+<body>
+  <main>
+    <header class="overview">
+      <div>
+        <p class="model">SMS Manager Net4+ Expert 1400 VA</p>
+        <h1>Monitor do nobreak</h1>
+      </div>
+      <div class="connection">
+        <span id="status" class="pill" data-status="waiting" role="status">Aguardando leitura</span>
+        <time id="last-reading">Nenhuma leitura registrada</time>
+      </div>
+    </header>
+    <p id="connection-detail" class="connection-detail" hidden></p>
+    <section class="card alert-settings">
+      <div><h2>Alertas no Mac</h2><p id="notification-status" class="estimate-note">Ative as notificações para receber avisos neste navegador enquanto o painel estiver aberto.</p></div>
+      <button id="enable-notifications" type="button">Ativar alertas</button>
+    </section>
+    <section class="power-status" aria-label="Alimentação e bateria">
+      <div><h2>Alimentação</h2><p id="power-source">Aguardando leitura</p></div>
+      <div><h2>Indicação de bateria</h2><p><span id="battery-indicator">—</span><span id="battery-unit" hidden> %</span></p><small>Informada pelo nobreak</small></div>
+      <div><h2>Carga na saída</h2><p><span id="load-percent">—</span><span id="load-unit" hidden> %</span></p><small>Informada pelo nobreak</small></div>
+    </section>
+    <section class="card" aria-labelledby="estimates-title">
+      <h2 id="estimates-title">Energia e autonomia</h2>
+      <p class="estimate-note">Autonomia restante, energia em Wh, tempo para carregar e potências em watts estão indisponíveis com os dados confirmados deste equipamento.</p>
+    </section>
+    <section class="metrics" aria-label="Últimas medições">
+      <article><h2>Entrada</h2><p><strong id="input-voltage">—</strong><span>V</span></p></article>
+      <article><h2>Saída</h2><p><strong id="output-voltage">—</strong><span>V</span></p></article>
+      <article><h2>Frequência de saída</h2><p><strong id="frequency">—</strong><span>Hz</span></p></article>
+      <article><h2>Temperatura</h2><p><strong id="temperature">—</strong><span>°C</span></p></article>
+    </section>
+    <section class="card records" aria-labelledby="outages-title">
+      <h2 id="outages-title">Interrupções de energia</h2>
+      <p class="estimate-note">Horários e duração aproximados, conforme as leituras. Lacunas de comunicação são indicadas na tabela.</p>
+      <div class="summary-grid" id="outage-summary"></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th scope="col">Início detectado</th><th scope="col">Retorno detectado</th><th scope="col">Duração</th><th scope="col">Confiabilidade</th></tr></thead>
+        <tbody id="outages"><tr><td colspan="4">Nenhuma interrupção registrada.</td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="charts-grid" aria-label="Histórico de bateria, carga e temperatura">
+      <section class="card graph"><h2>Indicação de bateria</h2><div class="plot"><canvas id="battery-chart" role="img" aria-label="Histórico da indicação de bateria em porcentagem"></canvas><p class="empty" id="battery-empty">Sem dados no intervalo exibido.</p></div></section>
+      <section class="card graph"><h2>Carga na saída</h2><div class="plot"><canvas id="load-chart" role="img" aria-label="Histórico da carga na saída em porcentagem"></canvas><p class="empty" id="load-empty">Sem dados no intervalo exibido.</p></div></section>
+      <section class="card graph"><h2>Temperatura</h2><div class="plot"><canvas id="temperature-chart" role="img" aria-label="Histórico da temperatura em graus Celsius"></canvas><p class="empty" id="temperature-empty">Sem dados no intervalo exibido.</p></div></section>
+    </section>
+    <section class="card graph" aria-labelledby="graph-title">
+      <header class="section-heading">
+        <h2 id="graph-title">Tensão ao longo do tempo</h2>
+        <div class="legend">
+          <span class="input-color">Entrada</span><span class="output-color">Saída</span>
+        </div>
+      </header>
+      <div class="plot">
+        <canvas id="chart" role="img" aria-label="Gráfico das tensões de entrada e saída, em volts."></canvas>
+        <p id="chart-empty">Aguardando a primeira leitura do nobreak.</p>
+      </div>
+    </section>
+    <section class="card records" aria-labelledby="records-title">
+      <div class="section-heading"><h2 id="records-title">Medições recentes</h2><a href="/api/export.csv" download>Exportar histórico CSV</a></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Horário</th><th scope="col">Entrada</th><th scope="col">Saída</th><th scope="col">Frequência</th><th scope="col">Temperatura</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="5">Nenhuma medição registrada.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
