@@ -1,56 +1,56 @@
-# Monitor do Nobreak SMS
+# SMS UPS Monitor
 
-Monitor local de um **SMS Manager Net4+ Expert 1400 VA (µSM1400BI Expert)**
-conectado por USB ao macOS em Apple Silicon. O coletor é escrito em Rust e
-mostra as leituras em uma interface web local ou em uma janela de aplicativo
-macOS. O histórico é armazenado em SQLite no computador.
+A local monitor for the **SMS Manager Net4+ Expert 1400 VA (µSM1400BI Expert)**
+connected over USB to a Mac with Apple Silicon. The collector is written in Rust
+and displays readings in a local web interface or a macOS application window.
+History is stored in a local SQLite database.
 
-Este projeto é independente do SMS PowerView. O protocolo foi investigado com
-um equipamento real. Veja os quadros capturados, as referências e os limites
-em [docs/protocolo.md](docs/protocolo.md).
+This project is independent of SMS PowerView. The protocol was investigated with
+a physical device. See [docs/protocolo.md](docs/protocolo.md) for captured
+frames, references, and limitations. The protocol notes are currently in Portuguese.
 
-## O que o monitor mostra
+## Features
 
-- Tensão de entrada e de saída, frequência de saída e temperatura informada.
-- Indicação de bateria e carga de saída reportadas pelo nobreak.
-- Operação pela rede ou em bateria, validada com um teste de falta e retorno de energia.
-- Histórico recente em gráficos e tabela, exportação CSV de medições e resumo de interrupções.
-- Estado da comunicação e alertas no navegador enquanto o painel estiver aberto e as notificações estiverem autorizadas.
+- Input and output voltage, output frequency, and reported temperature.
+- UPS-reported battery indicator and output load.
+- Mains or battery operation, validated by disconnecting and restoring mains power.
+- Recent history in charts and a table, CSV export of readings, and outage summaries.
+- Communication status and browser alerts while the dashboard is open and notifications are allowed.
 
-A indicação de bateria varia conforme as condições de operação e ainda não foi
-calibrada como capacidade restante. Os percentuais de bateria e carga são
-interpretações do protocolo. Watts, energia em Wh, autonomia e tempo de recarga
-não estão disponíveis como medições validadas. Os gráficos usam as últimas 120
-amostras. A tabela de interrupções mostra até 50 eventos recentes e o resumo
-considera as janelas móveis das últimas 24 horas, 7 e 30 dias.
+The battery indicator changes with operating conditions and has not been
+calibrated as remaining battery capacity. Battery and load percentages are
+interpretations of protocol fields. Watts, energy in Wh, runtime, and charging
+time are not available as validated measurements. Charts show the latest 120
+samples. The outage table shows up to 50 recent events, and summaries cover the
+rolling last 24 hours, 7 days, and 30 days.
 
-Uma interrupção é registrada quando uma leitura indica operação em bateria.
-Ela pode ser causada por outras condições da rede além de queda total. Os
-horários e a duração dependem do intervalo de coleta. Eventos ocorridos com o
-monitor desligado não são capturados. Durações com lacunas de comunicação são
-sinalizadas e excluídas dos totais do resumo.
+An outage is recorded when a reading indicates battery operation. Conditions
+other than a complete power failure can cause the UPS to switch to battery.
+Timestamps and durations depend on the polling interval. Events that occur while
+the monitor is stopped are not captured. Durations with communication gaps are
+flagged and excluded from summary totals.
 
-## Usar o aplicativo macOS
+## Use the macOS application
 
-Abra `Monitor do Nobreak.app` pelo Finder. Conecte o cabo USB ao nobreak e ao
-Mac. A janela mostra o painel e inicia a coleta. Fechar a janela encerra o
-aplicativo e a coleta. O aplicativo não é iniciado automaticamente ao entrar
-no Mac.
+Open `Monitor do Nobreak.app` in Finder. Connect the USB cable to the UPS and
+Mac. The application window displays the dashboard and starts collecting data.
+Closing the window stops the application and collection. The application does
+not start automatically when you log in.
 
-O histórico fica em `~/Library/Application Support/SMS UPS Monitor/historico.sqlite3`.
-Ele é preservado entre execuções. As notificações na janela do aplicativo usam
-o recurso do WebKit e sua entrega ainda precisa ser validada. O aplicativo
-compilado localmente não possui assinatura de desenvolvedor nem notarização.
+History is stored at `~/Library/Application Support/SMS UPS Monitor/historico.sqlite3`
+and persists between runs. Notifications in the application window use WebKit
+and their delivery still needs validation. A locally built application is not
+signed with a developer certificate or notarized.
 
-Para gerar o `.app` a partir do código, instale Rust estável e as ferramentas
-do Xcode, depois execute `./mac/build.sh`. O resultado fica em
-`build/Monitor do Nobreak.app`. O script também gera o ícone a partir de
-`mac/icone.png` usando as ferramentas `sips` e `iconutil` do macOS.
+To build the `.app` from source, install stable Rust and the Xcode command-line
+tools, then run `./mac/build.sh`. The result is written to
+`build/Monitor do Nobreak.app`. The script also generates the icon from
+`mac/icone.png` using the macOS `sips` and `iconutil` tools.
 
-## Usar pelo terminal e navegador
+## Use the terminal and browser
 
-Requisitos de compilação: Rust estável, Cargo e ferramentas de linha de comando
-do Xcode. A versão testada utiliza macOS em Apple Silicon. Na pasta do projeto:
+Build requirements are stable Rust, Cargo, and the Xcode command-line tools. The
+tested platform is macOS on Apple Silicon. From the project directory:
 
 ```sh
 cargo run --locked -- probe
@@ -58,41 +58,42 @@ cargo run --locked -- read
 cargo run --locked -- serve
 ```
 
-`probe` identifica o conversor HID. `read` faz uma consulta de medidores;
-`read --trace` mostra os relatórios recebidos para diagnóstico. `serve` inicia
-a coleta e o painel em <http://127.0.0.1:8787/>. Encerre com Control+C.
-O padrão é coletar a cada 10 segundos e criar `sms-ups-monitor.sqlite3` no
-diretório de execução. Para escolher caminho, porta e intervalo:
+`probe` identifies the HID converter. `read` requests a single measurement;
+`read --trace` displays received reports for diagnosis. `serve` starts collection
+and the dashboard at <http://127.0.0.1:8787/>. Stop it with Control+C. By default,
+it collects every 10 seconds and creates `sms-ups-monitor.sqlite3` in the
+current directory. To choose the database path, port, and polling interval:
 
 ```sh
 cargo run --locked -- serve --db ./historico.sqlite3 --port 8787 --interval 10
 ```
 
-No navegador, clique em **Ativar alertas** e autorize as notificações para receber
-avisos enquanto a aba estiver aberta. O botão **Exportar histórico CSV** baixa
-as medições disponíveis. A coluna `horario_unix_ms` representa milissegundos
-desde 1º de janeiro de 1970 em UTC. Valores ausentes em leituras antigas são
-deixados em branco.
+In the browser, click **Ativar alertas** and allow notifications to receive
+alerts while the tab remains open. The **Exportar histórico CSV** button
+downloads the available measurements. The `horario_unix_ms` column contains
+milliseconds since January 1, 1970, in UTC. Missing values in older readings
+are left blank. The dashboard interface is currently in Portuguese.
 
-## Como funciona
+## How it works
 
-O macOS identifica o conversor Cypress como USB HID `04b4:5500`. O transporte
-usa HIDAPI e configura a UART do conversor para 2400 baud, 8N1. O coletor
-envia uma consulta de leitura do protocolo SMS monofásico e valida tamanho,
-delimitadores e checksum da resposta antes de produzir uma medição.
+macOS identifies the Cypress converter as USB HID `04b4:5500`. The transport
+uses HIDAPI and configures the converter's UART for 2400 baud, 8N1. The
+collector sends a read-only measurement query using the SMS single-phase
+protocol and validates the response length, delimiters, and checksum before
+producing a reading.
 
-- `src/transport.rs` implementa acesso HID, transmissão e timeout.
-- `src/protocol.rs` interpreta e valida as respostas.
-- `src/storage.rs` grava medições e transições em SQLite.
-- `src/monitor.rs` executa a coleta e disponibiliza o painel HTTP local.
-- `src/web/` contém a interface, e `mac/` contém o invólucro macOS.
+- `src/transport.rs` implements HID access, transmission, and timeouts.
+- `src/protocol.rs` interprets and validates responses.
+- `src/storage.rs` stores measurements and transitions in SQLite.
+- `src/monitor.rs` runs collection and serves the local HTTP dashboard.
+- `src/web/` contains the interface, and `mac/` contains the macOS wrapper.
 
-O mesmo VID/PID pode identificar outros dispositivos que usam o conversor.
-O projeto foi testado com o modelo informado acima. Suporte Linux e outros
-modelos exigem validação. O código atual implementa somente a consulta de
-medidores e não expõe comandos de controle do nobreak.
+Other devices using the converter may share the same VID/PID. The project has
+been tested with the model listed above. Linux support and other models require
+validation. The current code implements only the measurement query and exposes
+no UPS control commands.
 
-## Desenvolvimento e testes
+## Development and tests
 
 ```sh
 cargo fmt --check
@@ -100,14 +101,14 @@ cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 ```
 
-Os testes incluem interpretação de quadros reais capturados do equipamento,
-checksum, timeout, preservação de dados antigos e cálculo de interrupções.
-Testes unitários não substituem a validação em hardware. Os comandos de
-compilação e testes não exigem que o nobreak esteja conectado.
+Tests cover interpretation of real frames captured from the device, checksums,
+timeouts, preservation of older data, and outage calculations. Unit tests do not
+replace hardware validation. Building and running tests do not require the UPS
+to be connected.
 
-## Licenças e referências
+## Licenses and references
 
-O código próprio usa a [licença MIT](LICENSE). Consulte
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) para componentes de terceiros
-e as obrigações de distribuição. Os protocolos e referências consultados
-estão descritos em [docs/protocolo.md](docs/protocolo.md).
+The project's own code is licensed under the [MIT License](LICENSE). See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party components and
+distribution requirements. Protocol details and consulted sources are documented
+in [docs/protocolo.md](docs/protocolo.md).
