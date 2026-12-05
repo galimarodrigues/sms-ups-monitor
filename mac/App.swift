@@ -1,12 +1,15 @@
 import AppKit
 import WebKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKDownloadDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     private var window: NSWindow!
     private var webView: WKWebView!
     private var monitor: Process?
     private let port = 18787
     private var attempts = 0
+    private var quitMenuItem: NSMenuItem!
+    private var windowMenuItem: NSMenuItem!
+    private var closeMenuItem: NSMenuItem!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
@@ -14,12 +17,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             let appItem = NSMenuItem()
             menu.addItem(appItem)
             let appMenu = NSMenu()
-            appMenu.addItem(withTitle: "Encerrar Monitor do Nobreak", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            quitMenuItem = appMenu.addItem(withTitle: "Encerrar Monitor do Nobreak", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             appItem.submenu = appMenu
             let windowItem = NSMenuItem()
+            windowMenuItem = windowItem
             menu.addItem(windowItem)
             let windowMenu = NSMenu(title: "Janela")
-            windowMenu.addItem(withTitle: "Fechar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+            closeMenuItem = windowMenu.addItem(withTitle: "Fechar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
             windowItem.submenu = windowMenu
             NSApplication.shared.mainMenu = menu
             let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true).appendingPathComponent("SMS UPS Monitor", isDirectory: true)
@@ -37,7 +41,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             window.title = "Monitor do nobreak"
             window.center()
             window.delegate = self
-            webView = WKWebView(frame: window.contentView!.bounds)
+            let configuration = WKWebViewConfiguration()
+            configuration.userContentController.add(self, name: "language")
+            webView = WKWebView(frame: window.contentView!.bounds, configuration: configuration)
             webView.navigationDelegate = self
             window.contentView = webView
             window.makeKeyAndOrderFront(nil)
@@ -46,6 +52,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         } catch {
             showError("Não foi possível iniciar o monitor: \(error.localizedDescription)")
         }
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "language", let language = message.body as? String else { return }
+        let english = language == "en-US"
+        window.title = english ? "UPS Monitor" : "Monitor do nobreak"
+        quitMenuItem.title = english ? "Quit UPS Monitor" : "Encerrar Monitor do Nobreak"
+        windowMenuItem.title = english ? "Window" : "Janela"
+        closeMenuItem.title = english ? "Close" : "Fechar"
     }
 
     private func waitForServer() {

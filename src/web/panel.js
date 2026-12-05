@@ -1,18 +1,134 @@
 "use strict";
 
 const get = (id) => document.getElementById(id);
+const dynamicEnglish = {
+  "Este navegador não oferece notificações.": "This browser does not support notifications.",
+  "Alertas ativos": "Alerts enabled",
+  "Os alertas são exibidos enquanto este painel estiver aberto.": "Alerts are shown while this dashboard is open.",
+  "Notificações bloqueadas. Altere a permissão nas configurações do navegador.": "Notifications are blocked. Change the permission in your browser settings.",
+  "Comunicação indisponível": "Communication unavailable",
+  "O monitor perdeu a comunicação com o nobreak.": "The monitor lost communication with the UPS.",
+  "Nobreak em bateria": "UPS on battery",
+  "Energia retornou": "Power restored",
+  "A alimentação passou para a bateria.": "The UPS switched to battery power.",
+  "O nobreak voltou a operar pela rede.": "The UPS switched back to mains power.",
+  "A comunicação voltou e o nobreak está operando em bateria.": "Communication resumed and the UPS is on battery power.",
+  "Últimas 24 horas": "Last 24 hours",
+  "Últimos 7 dias": "Last 7 days",
+  "Últimos 30 dias": "Last 30 days",
+  " interrupção": " outage",
+  " interrupções": " outages",
+  "Tempo observado: ": "Observed time: ",
+  "Maior duração observada: ": "Longest observed duration: ",
+  " com lacuna de comunicação, sem duração no total": " with a communication gap, excluded from duration totals",
+  "Última leitura ": "Last reading ",
+  "Indisponível nesta leitura": "Unavailable in this reading",
+  "Operando em bateria": "On battery power",
+  "Operando pela rede": "On mains power",
+  "Nenhuma interrupção registrada.": "No outages recorded.",
+  "Em andamento ou desconhecido": "Ongoing or unknown",
+  "Houve lacuna de monitoramento": "Monitoring gap",
+  "Aproximada": "Approximate",
+  "O painel perdeu a conexão com o serviço local.": "The dashboard lost its connection to the local service.",
+  "Aguardando leitura": "Waiting for a reading",
+  "Coleta ativa": "Collecting data",
+  "Coleta indisponível": "Collection unavailable"
+};
+let language = "pt-BR";
+function tr(value) { return language === "en-US" ? (dynamicEnglish[value] || value) : value; }
+let lastConnection = { status: "waiting", detail: "" };
+let lastSummary = [];
+
+const staticEnglish = {
+  "Monitor do nobreak": "UPS Monitor",
+  "Alertas no Mac": "Mac alerts",
+  "Ativar alertas": "Enable alerts",
+  "Ative as notificações para receber avisos neste navegador enquanto o painel estiver aberto.": "Enable notifications to receive alerts in this browser while the dashboard is open.",
+  "Alimentação": "Power source",
+  "Alimentação e bateria": "Power and battery",
+  "Indicação de bateria": "Battery indicator",
+  "Informada pelo nobreak": "Reported by the UPS",
+  "Carga na saída": "Output load",
+  "Energia e autonomia": "Energy and runtime",
+  "Autonomia restante, energia em Wh, tempo para carregar e potências em watts estão indisponíveis com os dados confirmados deste equipamento.": "Remaining runtime, energy in Wh, charging time, and power in watts are unavailable from the confirmed data for this device.",
+  "Últimas medições": "Latest readings",
+  "Entrada": "Input",
+  "Saída": "Output",
+  "Frequência de saída": "Output frequency",
+  "Temperatura": "Temperature",
+  "Interrupções de energia": "Power interruptions",
+  "Horários e duração aproximados, conforme as leituras. Lacunas de comunicação são indicadas na tabela.": "Times and durations are approximate, based on readings. Communication gaps are noted in the table.",
+  "Início detectado": "Start detected",
+  "Retorno detectado": "Return detected",
+  "Duração": "Duration",
+  "Confiabilidade": "Reliability",
+  "Nenhuma interrupção registrada.": "No outages recorded.",
+  "Histórico de bateria, carga e temperatura": "Battery, load, and temperature history",
+  "Histórico da indicação de bateria em porcentagem": "Battery indicator history as a percentage",
+  "Histórico da carga na saída em porcentagem": "Output load history as a percentage",
+  "Histórico da temperatura em graus Celsius": "Temperature history in degrees Celsius",
+  "Sem dados no intervalo exibido.": "No data in the displayed period.",
+  "Tensão ao longo do tempo": "Voltage over time",
+  "Gráfico das tensões de entrada e saída, em volts.": "Input and output voltage chart, in volts.",
+  "Aguardando a primeira leitura do nobreak.": "Waiting for the first UPS reading.",
+  "Medições recentes": "Recent readings",
+  "Exportar histórico CSV": "Export CSV history",
+  "Horário": "Time",
+  "Frequência": "Frequency",
+  "Nenhuma medição registrada.": "No readings recorded.",
+  "Nenhuma leitura registrada": "No readings recorded",
+  "Aguardando leitura": "Waiting for a reading",
+  "Coleta ativa": "Collecting data",
+  "Coleta indisponível": "Collection unavailable"
+};
+Object.assign(dynamicEnglish, staticEnglish);
+const staticText = [];
+const staticLabels = [];
+function initializeLanguage() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const value = node.nodeValue.trim();
+    if (staticEnglish[value]) staticText.push({ node, value });
+  }
+  document.querySelectorAll("[aria-label]").forEach((node) => {
+    const value = node.getAttribute("aria-label");
+    if (staticEnglish[value]) staticLabels.push({ node, value });
+  });
+  let stored;
+  try { stored = localStorage.getItem("sms-ups-language"); } catch { /* storage may be unavailable */ }
+  setLanguage(stored === "en-US" ? "en-US" : "pt-BR");
+  document.querySelectorAll("[data-language]").forEach((button) => {
+    button.addEventListener("click", () => setLanguage(button.dataset.language));
+  });
+}
+function setLanguage(next) {
+  language = next;
+  try { localStorage.setItem("sms-ups-language", next); } catch { /* storage may be unavailable */ }
+  document.documentElement.lang = next;
+  document.title = tr("Monitor do nobreak");
+  window.webkit?.messageHandlers?.language?.postMessage(next);
+  for (const { node, value } of staticText) node.nodeValue = tr(value);
+  for (const { node, value } of staticLabels) node.setAttribute("aria-label", tr(value));
+  document.querySelectorAll("[data-language]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.language === next)));
+  numberFormat = new Intl.NumberFormat(next, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  dateFormat = new Intl.DateTimeFormat(next, { dateStyle: "short", timeStyle: "medium" });
+  axisTime = new Intl.DateTimeFormat(next, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  updateNotificationStatus();
+  showReadings();
+  showOutages();
+  showSummary(lastSummary);
+  markConnection(lastConnection.status, lastConnection.detail);
+}
+
 const statusPill = get("status");
 const detail = get("connection-detail");
 const chart = get("chart");
 const chartContext = chart.getContext("2d");
-const numberFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "medium" });
-const axisTime = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-const labels = {
-  waiting: "Aguardando leitura",
-  live: "Coleta ativa",
-  unavailable: "Coleta indisponível",
-};
+let numberFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+let dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "medium" });
+let axisTime = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const labels = { waiting: "Aguardando leitura", live: "Coleta ativa", unavailable: "Coleta indisponível" };
 const fields = [
   ["input-voltage", "input_voltage", "V"],
   ["output-voltage", "output_voltage", "V"],
@@ -26,16 +142,18 @@ let previousPower = null;
 const notificationButton = get("enable-notifications");
 
 function updateNotificationStatus() {
+  notificationButton.textContent = tr("Ativar alertas");
+  get("notification-status").textContent = tr("Ative as notificações para receber avisos neste navegador enquanto o painel estiver aberto.");
   if (!("Notification" in window)) {
     notificationButton.disabled = true;
-    get("notification-status").textContent = "Este navegador não oferece notificações.";
+    get("notification-status").textContent = tr("Este navegador não oferece notificações.");
   } else if (Notification.permission === "granted") {
     notificationButton.disabled = true;
-    notificationButton.textContent = "Alertas ativos";
-    get("notification-status").textContent = "Os alertas são exibidos enquanto este painel estiver aberto.";
+    notificationButton.textContent = tr("Alertas ativos");
+    get("notification-status").textContent = tr("Os alertas são exibidos enquanto este painel estiver aberto.");
   } else if (Notification.permission === "denied") {
     notificationButton.disabled = true;
-    get("notification-status").textContent = "Notificações bloqueadas. Altere a permissão nas configurações do navegador.";
+    get("notification-status").textContent = tr("Notificações bloqueadas. Altere a permissão nas configurações do navegador.");
   }
 }
 
@@ -43,8 +161,6 @@ notificationButton.addEventListener("click", async () => {
   await Notification.requestPermission();
   updateNotificationStatus();
 });
-updateNotificationStatus();
-
 function notify(title, body) {
   if ("Notification" in window && Notification.permission === "granted") {
     new Notification(title, { body });
@@ -53,14 +169,14 @@ function notify(title, body) {
 
 function checkAlerts(connection, latest) {
   if (previousConnection !== "unavailable" && connection === "unavailable") {
-    notify("Comunicação indisponível", "O monitor perdeu a comunicação com o nobreak.");
+    notify(tr("Comunicação indisponível"), tr("O monitor perdeu a comunicação com o nobreak."));
   }
   if (connection === "live" && latest?.on_battery != null) {
     if (previousConnection === "live" && previousPower !== null && previousPower !== latest.on_battery) {
-      notify(latest.on_battery ? "Nobreak em bateria" : "Energia retornou",
-        latest.on_battery ? "A alimentação passou para a bateria." : "O nobreak voltou a operar pela rede.");
+      notify(latest.on_battery ? tr("Nobreak em bateria") : tr("Energia retornou"),
+        latest.on_battery ? tr("A alimentação passou para a bateria.") : tr("O nobreak voltou a operar pela rede."));
     } else if (previousConnection !== "live" && latest.on_battery) {
-      notify("Nobreak em bateria", "A comunicação voltou e o nobreak está operando em bateria.");
+      notify(tr("Nobreak em bateria"), tr("A comunicação voltou e o nobreak está operando em bateria."));
     }
     previousPower = latest.on_battery;
   }
@@ -69,13 +185,13 @@ function checkAlerts(connection, latest) {
 
 function duration(ms) {
   const seconds = Math.floor(ms / 1000);
-  return Math.floor(seconds / 3600) + "h " + Math.floor(seconds % 3600 / 60) + "min " + seconds % 60 + "s";
+  return Math.floor(seconds / 3600) + "h " + Math.floor(seconds % 3600 / 60) + (language === "en-US" ? "m " : "min ") + seconds % 60 + "s";
 }
 
 function showSummary(summary) {
   const container = get("outage-summary");
   container.replaceChildren();
-  for (const [index, name] of ["Últimas 24 horas", "Últimos 7 dias", "Últimos 30 dias"].entries()) {
+  for (const [index, name] of [tr("Últimas 24 horas"), tr("Últimos 7 dias"), tr("Últimos 30 dias")].entries()) {
     const item = summary[index];
     if (!item) continue;
     const card = document.createElement("article");
@@ -83,10 +199,10 @@ function showSummary(summary) {
     title.textContent = name;
     card.append(title);
     for (const line of [
-      item.count + (item.count === 1 ? " interrupção" : " interrupções"),
-      "Tempo observado: " + duration(item.total_ms),
-      "Maior duração observada: " + duration(item.longest_ms),
-      ...(item.uncertain_count ? [item.uncertain_count + " com lacuna de comunicação, sem duração no total"] : []),
+      item.count + (item.count === 1 ? tr(" interrupção") : tr(" interrupções")),
+      tr("Tempo observado: ") + duration(item.total_ms),
+      tr("Maior duração observada: ") + duration(item.longest_ms),
+      ...(item.uncertain_count ? [item.uncertain_count + tr(" com lacuna de comunicação, sem duração no total")] : []),
     ]) {
       const paragraph = document.createElement("p");
       paragraph.textContent = line;
@@ -160,12 +276,10 @@ function drawMetrics() {
 }
 
 function markConnection(status, message = "") {
-  if (statusPill.dataset.status !== status) {
-    statusPill.dataset.status = status;
-    statusPill.textContent = labels[status];
-  }
+  statusPill.dataset.status = status;
+  statusPill.textContent = tr(labels[status]);
   detail.hidden = !message;
-  detail.textContent = message;
+  detail.textContent = language === "en-US" && message && !dynamicEnglish[message] ? "Details (Portuguese): " + message : tr(message);
   document.querySelector(".metrics").classList.toggle("is-stale", status !== "live" && history.length > 0);
   document.querySelector(".power-status").classList.toggle("is-stale", status !== "live" && history.length > 0);
 }
@@ -176,10 +290,10 @@ function showReadings() {
 
   const time = get("last-reading");
   time.dateTime = new Date(latest.recorded_at_ms).toISOString();
-  time.textContent = "Última leitura " + dateFormat.format(latest.recorded_at_ms);
+  time.textContent = tr("Última leitura ") + dateFormat.format(latest.recorded_at_ms);
   get("power-source").textContent = latest.on_battery == null
-    ? "Indisponível nesta leitura"
-    : latest.on_battery ? "Operando em bateria" : "Operando pela rede";
+    ? tr("Indisponível nesta leitura")
+    : latest.on_battery ? tr("Operando em bateria") : tr("Operando pela rede");
   get("battery-indicator").textContent = latest.battery_indicator == null
     ? "—" : numberFormat.format(latest.battery_indicator);
   get("battery-unit").hidden = latest.battery_indicator == null;
@@ -208,16 +322,16 @@ function showOutages() {
     const row = document.createElement("tr");
     const cell = row.insertCell();
     cell.colSpan = 4;
-    cell.textContent = "Nenhuma interrupção registrada.";
+    cell.textContent = tr("Nenhuma interrupção registrada.");
     rows.append(row);
   }
   for (const outage of outages) {
     const row = document.createElement("tr");
     row.insertCell().textContent = dateFormat.format(outage.started_at_ms);
-    row.insertCell().textContent = outage.ended_at_ms == null ? "Em andamento ou desconhecido" : dateFormat.format(outage.ended_at_ms);
-    const seconds = outage.ended_at_ms == null ? null : Math.max(0, Math.round((outage.ended_at_ms - outage.started_at_ms) / 1000));
-    row.insertCell().textContent = seconds == null ? "—" : Math.floor(seconds / 3600) + "h " + Math.floor(seconds % 3600 / 60) + "min " + seconds % 60 + "s";
-    row.insertCell().textContent = outage.uncertain ? "Houve lacuna de monitoramento" : "Aproximada";
+    row.insertCell().textContent = outage.ended_at_ms == null ? tr("Em andamento ou desconhecido") : dateFormat.format(outage.ended_at_ms);
+    const elapsed = outage.ended_at_ms == null ? null : Math.max(0, outage.ended_at_ms - outage.started_at_ms);
+    row.insertCell().textContent = elapsed == null ? "—" : duration(elapsed);
+    row.insertCell().textContent = outage.uncertain ? tr("Houve lacuna de monitoramento") : tr("Aproximada");
     rows.append(row);
   }
   get("outages").replaceChildren(rows);
@@ -289,6 +403,8 @@ async function refresh() {
     if (!response.ok) throw new Error(String(response.status));
     const data = await response.json();
     const { connection, measurements } = data;
+    lastConnection = connection;
+    lastSummary = data.summary;
     history = measurements;
     outages = data.outages;
     checkAlerts(connection.status, history.at(-1));
@@ -298,7 +414,8 @@ async function refresh() {
     markConnection(connection.status, connection.detail);
   } catch {
     checkAlerts("unavailable", null);
-    markConnection("unavailable", "O painel perdeu a conexão com o serviço local.");
+    lastConnection = { status: "unavailable", detail: "O painel perdeu a conexão com o serviço local." };
+    markConnection(lastConnection.status, lastConnection.detail);
   } finally {
     window.setTimeout(refresh, 2000);
   }
@@ -308,4 +425,5 @@ new ResizeObserver(drawChart).observe(chart);
 for (const id of ["battery-chart", "load-chart", "temperature-chart"]) {
   new ResizeObserver(drawMetrics).observe(get(id));
 }
+initializeLanguage();
 refresh();

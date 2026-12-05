@@ -13,7 +13,7 @@ frames, references, and limitations.
 
 ![Dashboard displaying live UPS readings](docs/images/dashboard.png)
 
-The screenshot shows the current Portuguese-language interface with real readings
+The screenshot shows the English-language interface with real readings
 from the tested UPS.
 
 ## Features
@@ -79,7 +79,8 @@ In the browser, click **Ativar alertas** and allow notifications to receive
 alerts while the tab remains open. The **Exportar histórico CSV** button
 downloads the available measurements. The `horario_unix_ms` column contains
 milliseconds since January 1, 1970, in UTC. Missing values in older readings
-are left blank. The dashboard interface is currently in Portuguese.
+are left blank. Use the flag buttons in the dashboard header to switch between
+Brazilian Portuguese and English. Your selection is saved locally.
 
 ## How it works
 
