@@ -9,6 +9,13 @@ This project is independent of SMS PowerView. The protocol was investigated with
 a physical device. See [docs/protocolo.md](docs/protocolo.md) for captured
 frames, references, and limitations.
 
+## Dashboard
+
+![Dashboard displaying live UPS readings](docs/images/dashboard.png)
+
+The screenshot shows the current Portuguese-language interface with real readings
+from the tested UPS.
+
 ## Features
 
 - Input and output voltage, output frequency, and reported temperature.
@@ -105,6 +112,11 @@ Tests cover interpretation of real frames captured from the device, checksums,
 timeouts, preservation of older data, and outage calculations. Unit tests do not
 replace hardware validation. Building and running tests do not require the UPS
 to be connected.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting problems, sharing hardware
+test results, and proposing changes.
 
 ## Licenses and references
 

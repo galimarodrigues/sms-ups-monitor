@@ -1,0 +1,34 @@
+name: UPS hardware report
+description: Share read-only test results for a UPS model.
+body:
+  - type: markdown
+    attributes:
+      value: Use read-only diagnostics. Do not post credentials, personal data, or your SQLite history. Avoid testing that could affect connected equipment.
+  - type: input
+    id: model
+    attributes:
+      label: Exact UPS model and firmware
+      description: Include manufacturer, model, capacity, and firmware if known.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and connection
+      description: Include OS version, CPU architecture, monitor version or commit, and USB connection or hub.
+    validations:
+      required: true
+  - type: textarea
+    id: identification
+    attributes:
+      label: USB identification
+      description: Provide the VID and PID, and explain how you confirmed that the USB device belongs to this UPS.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Observed results
+      description: Include commands, actual readings, limitations, and any sanitized output. Separate confirmed observations from hypotheses.
+    validations:
+      required: true

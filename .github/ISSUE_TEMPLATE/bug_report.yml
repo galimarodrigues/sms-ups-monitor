@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible problem with the monitor.
+body:
+  - type: markdown
+    attributes:
+      value: Please remove private information, credentials, and device identifiers you do not wish to publish from logs and screenshots.
+  - type: input
+    id: model
+    attributes:
+      label: UPS model and firmware
+      description: Include the exact model and firmware version, if known.
+      placeholder: SMS Manager Net4+ Expert 1400 VA
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include macOS version, Mac architecture, monitor version or commit, and USB connection or hub.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the commands used and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output or screenshots
+      description: Include sanitized output and identify any information you could not confirm.
