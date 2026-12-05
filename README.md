@@ -7,7 +7,7 @@ History is stored in a local SQLite database.
 
 This project is independent of SMS PowerView. The protocol was investigated with
 a physical device. See [docs/protocolo.md](docs/protocolo.md) for captured
-frames, references, and limitations. The protocol notes are currently in Portuguese.
+frames, references, and limitations.
 
 ## Features
 

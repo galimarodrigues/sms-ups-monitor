@@ -1,28 +1,29 @@
-# Componentes de terceiros
+# Third-party components
 
-O código próprio deste projeto está sob a licença MIT. Dependências têm suas
-próprias licenças e avisos, que acompanham suas respectivas fontes. A lista
-completa de versões é registrada em `Cargo.lock`. Para inspecionar as licenças
-das dependências instaladas, execute `cargo metadata --locked --format-version 1`.
+The project's own code is licensed under the MIT License. Dependencies have
+their own licenses and notices, which accompany their respective sources. The
+complete list of versions is recorded in `Cargo.lock`. To inspect the licenses
+of installed dependencies, run `cargo metadata --locked --format-version 1`.
 
-As dependências diretas incluem Axum, Clap, hidapi-rs, rusqlite, Serde e Tokio.
-A árvore resolvida para macOS também inclui componentes sob MIT, Apache-2.0,
-BSD-3-Clause, Zlib, Unicode-3.0 e Unlicense, conforme a opção disponível em cada
-pacote. `matchit`, por exemplo, declara MIT **e** BSD-3-Clause. Ao distribuir
-um binário, inclua os textos e avisos aplicáveis de toda a árvore resolvida,
-bem como os avisos da biblioteca padrão Rust.
+Direct dependencies include Axum, Clap, hidapi-rs, rusqlite, Serde, and Tokio.
+The resolved dependency tree for macOS also includes components under MIT,
+Apache-2.0, BSD-3-Clause, Zlib, Unicode-3.0, and Unlicense, depending on the
+option available for each package. For example, `matchit` declares MIT **and**
+BSD-3-Clause. When distributing a binary, include the applicable license texts
+and notices for the entire resolved dependency tree, as well as notices for the
+Rust standard library.
 
-O `hidapi-rs` usa a biblioteca C HIDAPI, que oferece uma opção de licença BSD.
-O aviso desta opção é reproduzido abaixo. O recurso `bundled` de `rusqlite`
-compila SQLite, cujos autores o dedicaram ao domínio público. Consulte
+`hidapi-rs` uses the HIDAPI C library, which offers a BSD license option. The
+notice for that option is reproduced below. The `bundled` feature of `rusqlite`
+compiles SQLite, which its authors have dedicated to the public domain. See
 [SQLite Copyright](https://sqlite.org/copyright.html).
 
-O driver Linux `cypress_m8` e o driver NUT `sms_ser` foram consultados como
-referências técnicas e possuem licenças GPL. A implementação do projeto foi
-escrita em Rust para o protocolo observado e as fontes consultadas estão
-registradas em `docs/protocolo.md`.
+The Linux `cypress_m8` driver and NUT `sms_ser` driver were consulted as
+technical references and are GPL-licensed. The project's implementation was
+written in Rust for the observed protocol. Consulted sources are recorded in
+`docs/protocolo.md`.
 
-## HIDAPI C — opção BSD
+## HIDAPI C — BSD option
 
 Copyright (c) 2010, Alan Ott, Signal 11 Software
 All rights reserved.
