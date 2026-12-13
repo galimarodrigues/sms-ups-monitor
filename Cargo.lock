@@ -567,6 +567,7 @@ dependencies = [
  "axum",
  "clap",
  "hidapi",
+ "libc",
  "rusqlite",
  "serde",
  "tokio",

@@ -1,8 +1,8 @@
 # SMS UPS Monitor
 
 A local monitor for the **SMS Manager Net4+ Expert 1400 VA (µSM1400BI Expert)**
-connected over USB to a Mac with Apple Silicon. The collector is written in Rust
-and displays readings in a local web interface or a macOS application window.
+connected over USB to macOS or Linux. The collector is written in Rust and
+displays readings in a local web interface or a macOS application window.
 History is stored in a local SQLite database.
 
 This project is independent of SMS PowerView. The protocol was investigated with
@@ -54,10 +54,10 @@ tools, then run `./mac/build.sh`. The result is written to
 `build/Monitor do Nobreak.app`. The script also generates the icon from
 `mac/icone.png` using the macOS `sips` and `iconutil` tools.
 
-## Use the terminal and browser
+## Use the terminal and browser on macOS
 
 Build requirements are stable Rust, Cargo, and the Xcode command-line tools. The
-tested platform is macOS on Apple Silicon. From the project directory:
+tested macOS platform is Apple Silicon. From the project directory:
 
 ```sh
 cargo run --locked -- probe
@@ -84,22 +84,25 @@ Brazilian Portuguese and English. Your selection is saved locally.
 
 ## How it works
 
-macOS identifies the Cypress converter as USB HID `04b4:5500`. The transport
-uses HIDAPI and configures the converter's UART for 2400 baud, 8N1. The
-collector sends a read-only measurement query using the SMS single-phase
+The Cypress converter identifies as USB HID `04b4:5500`. On macOS, the
+transport uses HIDAPI; on Linux, it uses the `cypress_m8` serial driver. Both
+configure the converter for 2400 baud, 8N1. The collector sends a read-only
+measurement query using the SMS single-phase
 protocol and validates the response length, delimiters, and checksum before
 producing a reading.
 
-- `src/transport.rs` implements HID access, transmission, and timeouts.
+- `src/transport.rs` implements macOS HID access; `src/transport_linux.rs`
+  implements Linux serial access, transmission, and timeouts.
 - `src/protocol.rs` interprets and validates responses.
 - `src/storage.rs` stores measurements and transitions in SQLite.
 - `src/monitor.rs` runs collection and serves the local HTTP dashboard.
 - `src/web/` contains the interface, and `mac/` contains the macOS wrapper.
 
 Other devices using the converter may share the same VID/PID. The project has
-been tested with the model listed above. Linux support and other models require
-validation. The current code implements only the measurement query and exposes
-no UPS control commands.
+been tested with the model listed above on macOS and Debian 12 AMD64. Linux
+hardware validation covered live readings on mains power; battery transitions
+on Linux and other UPS models require further validation. The current code
+implements only the measurement query and exposes no UPS control commands.
 
 ## Development and tests
 
@@ -125,3 +128,45 @@ The project's own code is licensed under the [MIT License](LICENSE). See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party components and
 distribution requirements. Protocol details and consulted sources are documented
 in [docs/protocolo.md](docs/protocolo.md).
+
+## Linux server
+
+The Linux transport uses the kernel's `cypress_m8` USB serial driver at
+`/dev/serial/by-id/usb-Cypress_Semiconductor_USB_to_Serial-if00-port0`.
+It configures the converter for 2400 baud, 8N1 and sends only the same
+read-only SMS measurement query used on macOS. Live readings have been tested
+on Debian 12 AMD64 with the UPS model above. Battery transitions on Linux and
+other UPS models have not been validated. Only the supported UPS model should
+be connected to this converter.
+
+Build on Debian 12 AMD64 with a recent stable Rust toolchain and a C compiler:
+
+```sh
+cargo test --locked
+cargo build --locked --release
+sudo ./target/release/sms-ups-monitor probe
+sudo ./target/release/sms-ups-monitor read
+```
+
+To install the supplied service after validating the read command, run:
+
+```sh
+sudo install -m 755 target/release/sms-ups-monitor /usr/local/bin/sms-ups-monitor
+sudo install -m 644 deploy/sms-ups-monitor.service /etc/systemd/system/sms-ups-monitor.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now sms-ups-monitor.service
+sudo systemctl status sms-ups-monitor.service
+```
+
+The service runs the collector with a dynamic user in the `dialout` group and
+stores its SQLite data under `/var/lib/sms-ups-monitor`. The dashboard listens
+on `127.0.0.1:8787` by default and does not provide authentication. Access it
+through an SSH tunnel:
+
+```sh
+ssh -L 8787:127.0.0.1:8787 USER@SERVER
+```
+
+Then open <http://127.0.0.1:8787/> on the client. `serve --listen` may select
+another address, but exposing the unauthenticated dashboard to an untrusted
+network is unsafe. Do not run another UPS collector on the same serial device.
