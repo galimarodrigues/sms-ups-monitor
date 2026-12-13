@@ -5,7 +5,7 @@ use crate::{
 use axum::{Json, Router, extract::State, http::header, response::Html, routing::get};
 use serde::Serialize;
 use std::{
-    net::Ipv4Addr,
+    net::IpAddr,
     path::Path,
     sync::{Arc, RwLock, mpsc},
     time::{Duration, SystemTime},
@@ -29,7 +29,7 @@ struct Snapshot {
 
 type SharedSnapshot = Arc<RwLock<Snapshot>>;
 
-pub async fn serve(port: u16, db: &Path, interval: Duration) -> Result<(), String> {
+pub async fn serve(listen: IpAddr, port: u16, db: &Path, interval: Duration) -> Result<(), String> {
     let storage = Storage::open(db)
         .map_err(|error| format!("falha ao abrir o histórico em {} ({error})", db.display()))?;
     let measurements = storage
@@ -45,9 +45,9 @@ pub async fn serve(port: u16, db: &Path, interval: Duration) -> Result<(), Strin
         outages,
         summary,
     }));
-    let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, port))
+    let listener = tokio::net::TcpListener::bind((listen, port))
         .await
-        .map_err(|error| format!("falha ao abrir o painel em 127.0.0.1:{port} ({error})"))?;
+        .map_err(|error| format!("falha ao abrir o painel em {listen}:{port} ({error})"))?;
     let (stop, shutdown) = mpsc::channel();
     let worker_state = Arc::clone(&snapshot);
     let worker =
@@ -106,7 +106,7 @@ pub async fn serve(port: u16, db: &Path, interval: Duration) -> Result<(), Strin
         )
         .with_state(snapshot);
 
-    println!("Painel local em http://127.0.0.1:{port}");
+    println!("Painel em http://{listen}:{port}");
     println!("Histórico em {}", db.display());
     let result = axum::serve(listener, app)
         .with_graceful_shutdown(async {

@@ -6,7 +6,7 @@ testing on hardware, and code changes are welcome.
 ## Report a problem or share a hardware result
 
 Open a GitHub issue using the appropriate template. Include the exact UPS model,
-firmware if known, macOS version, Mac architecture, connection details, and the
+firmware if known, operating system and version, CPU architecture, connection details, and the
 commands used. For a bug, describe the expected and observed behavior and steps
 to reproduce it. For hardware reports, distinguish confirmed readings from
 assumptions and note whether the USB interface was positively identified.

@@ -41,7 +41,7 @@ let lastSummary = [];
 
 const staticEnglish = {
   "Monitor do nobreak": "UPS Monitor",
-  "Alertas no Mac": "Mac alerts",
+  "Alertas no navegador": "Browser alerts",
   "Ativar alertas": "Enable alerts",
   "Ative as notificações para receber avisos neste navegador enquanto o painel estiver aberto.": "Enable notifications to receive alerts in this browser while the dashboard is open.",
   "Alimentação": "Power source",

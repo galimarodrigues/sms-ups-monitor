@@ -1,10 +1,14 @@
 mod monitor;
 mod protocol;
 mod storage;
+#[cfg(target_os = "macos")]
+mod transport;
+#[cfg(target_os = "linux")]
+#[path = "transport_linux.rs"]
 mod transport;
 
 use clap::{Parser, Subcommand};
-use std::{path::PathBuf, process::ExitCode, time::Duration};
+use std::{net::IpAddr, path::PathBuf, process::ExitCode, time::Duration};
 
 #[derive(Parser)]
 #[command(version, about)]
@@ -19,13 +23,16 @@ enum Command {
     Probe,
     /// Consulta uma amostra de telemetria.
     Read {
-        /// Mostra os dados dos relatórios HID no stderr.
+        /// Mostra os dados recebidos no stderr.
         #[arg(long)]
         trace: bool,
     },
-    /// Coleta continuamente e abre um painel acessível neste Mac.
+    /// Coleta continuamente e disponibiliza o painel web.
     Serve {
-        /// Porta HTTP em 127.0.0.1.
+        /// Endereço de escuta do painel (padrão: somente local).
+        #[arg(long, default_value = "127.0.0.1")]
+        listen: IpAddr,
+        /// Porta HTTP do painel.
         #[arg(long, default_value_t = 8787, value_parser = clap::value_parser!(u16).range(1..))]
         port: u16,
         /// Arquivo SQLite com o histórico.
@@ -47,8 +54,13 @@ async fn run() -> Result<(), String> {
             println!("Frequência saída:  {:.1} Hz", reading.output_frequency());
             println!("Temperatura:       {:.1} °C", reading.temperature());
         }
-        Command::Serve { port, db, interval } => {
-            monitor::serve(port, &db, Duration::from_secs(interval)).await?;
+        Command::Serve {
+            listen,
+            port,
+            db,
+            interval,
+        } => {
+            monitor::serve(listen, port, &db, Duration::from_secs(interval)).await?;
         }
     }
     Ok(())
